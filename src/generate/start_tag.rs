@@ -73,11 +73,13 @@ where
             }
             #[cfg(feature = "syntect")]
             Tag::CodeBlock(info) => {
-                if let CodeBlockKind::Fenced(info) = info {
-                    self.push_element_styled(DomElement::new("pre"), &styling.codeblock);
-                    // TODO: info
-                    self.in_code_block = Some(info.clone());
-                }
+                self.push_element_styled(DomElement::new("pre"), &styling.codeblock);
+                // TODO: info
+                self.in_code_block = Some(match info {
+                    CodeBlockKind::Fenced(info) => info.clone(),
+                    // no language, like a fence without info
+                    CodeBlockKind::Indented => "".into(),
+                });
             }
             #[cfg(not(feature = "syntect"))]
             Tag::CodeBlock(info) => {

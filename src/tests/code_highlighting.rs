@@ -48,6 +48,35 @@ if x == 4 {
 }
 
 #[test]
+fn codeblock_indented() {
+    log_start();
+    let _el1 = to_vertigo(
+        r#"
+Before
+
+    let a = 1;
+
+After
+"#,
+    );
+    let el1_str = DomDebugFragment::from_log().to_pseudo_html();
+
+    log_start();
+    let _el2 = dom! {
+        <div>
+            <p>"Before"</p>
+            <pre>
+                <span style="color: rgba(211, 208, 200, 255); background_color: rgba(45, 45, 45, 255)">"let a = 1;\n"</span>
+            </pre>
+            <p>"After"</p>
+        </div>
+    };
+    let el2_str = DomDebugFragment::from_log().to_pseudo_html();
+
+    assert_eq!(el1_str, el2_str);
+}
+
+#[test]
 fn codeblock_no_info() {
     log_start();
     let _el1 = to_vertigo(
