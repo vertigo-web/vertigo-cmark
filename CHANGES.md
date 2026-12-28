@@ -10,6 +10,11 @@
   reducing emitted DOM `<span>` nodes, preserving multi-line syntax state
   inside blockquotes and lists, and speeding up files with CRLF line endings
 
+### Fixed
+
+* `syntect` feature: an indented code block no longer makes the whole document
+  render as an empty `div`
+
 ## 0.1.7 - 2026-11-29
 
 ### Added
