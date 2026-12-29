@@ -52,25 +52,24 @@ fn append_merged<'a>(
 }
 
 pub fn generate_span(style: &Style, txt: &str) -> DomElement {
-    let color = color_to_css(&style.foreground);
-    let background_color = color_to_css(&style.background);
-    let mut style_value = format!("color: {color}; background_color: {background_color}");
+    let mut css = format!("color: {}", color_to_css(&style.foreground));
 
-    if !style.font_style.is_empty() {
-        if style.font_style.contains(FontStyle::BOLD) {
-            style_value.push_str(" font-weight: bold;");
-        }
-        if style.font_style.contains(FontStyle::ITALIC) {
-            style_value.push_str(" font-style: italic;");
-        }
-        if style.font_style.contains(FontStyle::UNDERLINE) {
-            style_value.push_str(" text-decoration: underline;");
-        }
+    // The background of the theme is left to the style of the whole code block
+    if THEME.settings.background != Some(style.background) {
+        css.push_str("; background-color: ");
+        css.push_str(&color_to_css(&style.background));
+    }
+    if style.font_style.contains(FontStyle::BOLD) {
+        css.push_str("; font-weight: bold");
+    }
+    if style.font_style.contains(FontStyle::ITALIC) {
+        css.push_str("; font-style: italic");
+    }
+    if style.font_style.contains(FontStyle::UNDERLINE) {
+        css.push_str("; text-decoration: underline");
     }
 
-    DomElement::new("span")
-        .attr("style", style_value)
-        .child_text(txt)
+    DomElement::new("span").attr("style", css).child_text(txt)
 }
 
 pub fn color_to_css(color: &Color) -> String {

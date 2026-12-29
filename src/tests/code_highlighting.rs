@@ -27,18 +27,18 @@ if x == 4 {
         <div>
             <p>"Example of rust code:"</p>
             <pre>
-                <span style="color: rgba(204, 153, 204, 255); background_color: rgba(45, 45, 45, 255)">"let"</span>
-                <span style="color: rgba(211, 208, 200, 255); background_color: rgba(45, 45, 45, 255)">" x = "</span>
-                <span style="color: rgba(249, 145, 87, 255); background_color: rgba(45, 45, 45, 255)">"2"</span>
-                <span style="color: rgba(211, 208, 200, 255); background_color: rgba(45, 45, 45, 255)">" + "</span>
-                <span style="color: rgba(249, 145, 87, 255); background_color: rgba(45, 45, 45, 255)">"2"</span>
-                <span style="color: rgba(211, 208, 200, 255); background_color: rgba(45, 45, 45, 255)">";\n"</span>
-                <span style="color: rgba(204, 153, 204, 255); background_color: rgba(45, 45, 45, 255)">"if"</span>
-                <span style="color: rgba(211, 208, 200, 255); background_color: rgba(45, 45, 45, 255)">" x == "</span>
-                <span style="color: rgba(249, 145, 87, 255); background_color: rgba(45, 45, 45, 255)">"4"</span>
-                <span style="color: rgba(211, 208, 200, 255); background_color: rgba(45, 45, 45, 255)">" {\n    println!(\""</span>
-                <span style="color: rgba(249, 145, 87, 255); background_color: rgba(45, 45, 45, 255)">"{}"</span>
-                <span style="color: rgba(211, 208, 200, 255); background_color: rgba(45, 45, 45, 255)">"\", x);\n}\n"</span>
+                <span style="color: rgba(204, 153, 204, 255)">"let"</span>
+                <span style="color: rgba(211, 208, 200, 255)">" x = "</span>
+                <span style="color: rgba(249, 145, 87, 255)">"2"</span>
+                <span style="color: rgba(211, 208, 200, 255)">" + "</span>
+                <span style="color: rgba(249, 145, 87, 255)">"2"</span>
+                <span style="color: rgba(211, 208, 200, 255)">";\n"</span>
+                <span style="color: rgba(204, 153, 204, 255)">"if"</span>
+                <span style="color: rgba(211, 208, 200, 255)">" x == "</span>
+                <span style="color: rgba(249, 145, 87, 255)">"4"</span>
+                <span style="color: rgba(211, 208, 200, 255)">" {\n    println!(\""</span>
+                <span style="color: rgba(249, 145, 87, 255)">"{}"</span>
+                <span style="color: rgba(211, 208, 200, 255)">"\", x);\n}\n"</span>
             </pre>
         </div>
     };
@@ -66,7 +66,7 @@ After
         <div>
             <p>"Before"</p>
             <pre>
-                <span style="color: rgba(211, 208, 200, 255); background_color: rgba(45, 45, 45, 255)">"let a = 1;\n"</span>
+                <span style="color: rgba(211, 208, 200, 255)">"let a = 1;\n"</span>
             </pre>
             <p>"After"</p>
         </div>
@@ -94,7 +94,7 @@ example
         <div>
             <p>"Example of unknown code:"</p>
             <pre>
-                <span style="color: rgba(211, 208, 200, 255); background_color: rgba(45, 45, 45, 255)">"example\n"</span>
+                <span style="color: rgba(211, 208, 200, 255)">"example\n"</span>
             </pre>
         </div>
     };
@@ -130,6 +130,33 @@ fn codeblock_info_with_more_than_language() {
 }
 
 #[test]
+fn codeblock_font_styles_and_background() {
+    log_start();
+    let _el1 = to_vertigo("```markdown\n**bold** _italic_\n```\n\n```python\n)\n```");
+    let el1_str = DomDebugFragment::from_log().to_pseudo_html();
+
+    log_start();
+    let _el2 = dom! {
+        <div>
+            <pre>
+                <span style="color: rgba(255, 204, 102, 255); font-weight: bold">"**bold**"</span>
+                <span style="color: rgba(211, 208, 200, 255)">" "</span>
+                <span style="color: rgba(204, 153, 204, 255); font-style: italic">"_italic_"</span>
+                <span style="color: rgba(211, 208, 200, 255)">"\n"</span>
+            </pre>
+            <pre>
+                // an error in the code: dark on red
+                <span style="color: rgba(45, 45, 45, 255); background-color: rgba(242, 119, 122, 255)">")"</span>
+                <span style="color: rgba(211, 208, 200, 255)">"\n"</span>
+            </pre>
+        </div>
+    };
+    let el2_str = DomDebugFragment::from_log().to_pseudo_html();
+
+    assert_eq!(el1_str, el2_str);
+}
+
+#[test]
 fn codeblock_multiline_plain_merges_across_lines() {
     log_start();
     let _el1 = to_vertigo(
@@ -147,7 +174,7 @@ line three
     let _el2 = dom! {
         <div>
             <pre>
-                <span style="color: rgba(211, 208, 200, 255); background_color: rgba(45, 45, 45, 255)">"line one\nline two\nline three\n"</span>
+                <span style="color: rgba(211, 208, 200, 255)">"line one\nline two\nline three\n"</span>
             </pre>
         </div>
     };
@@ -175,12 +202,12 @@ fn codeblock_in_blockquote_merges_across_text_events() {
         <div>
             <blockquote>
                 <pre>
-                    <span style="color: rgba(116, 115, 105, 255); background_color: rgba(45, 45, 45, 255)">"/* multi-line\ncomment */"</span>
-                    <span style="color: rgba(211, 208, 200, 255); background_color: rgba(45, 45, 45, 255)">"\n"</span>
-                    <span style="color: rgba(204, 153, 204, 255); background_color: rgba(45, 45, 45, 255)">"let"</span>
-                    <span style="color: rgba(211, 208, 200, 255); background_color: rgba(45, 45, 45, 255)">" a = "</span>
-                    <span style="color: rgba(249, 145, 87, 255); background_color: rgba(45, 45, 45, 255)">"1"</span>
-                    <span style="color: rgba(211, 208, 200, 255); background_color: rgba(45, 45, 45, 255)">";\n"</span>
+                    <span style="color: rgba(116, 115, 105, 255)">"/* multi-line\ncomment */"</span>
+                    <span style="color: rgba(211, 208, 200, 255)">"\n"</span>
+                    <span style="color: rgba(204, 153, 204, 255)">"let"</span>
+                    <span style="color: rgba(211, 208, 200, 255)">" a = "</span>
+                    <span style="color: rgba(249, 145, 87, 255)">"1"</span>
+                    <span style="color: rgba(211, 208, 200, 255)">";\n"</span>
                 </pre>
             </blockquote>
         </div>
@@ -230,14 +257,14 @@ fn codeblock_stream_ending_inside_codeblock() {
         <div>
             <blockquote>
                 <pre>
-                    <span style="color: rgba(204, 153, 204, 255); background_color: rgba(45, 45, 45, 255)">"let"</span>
-                    <span style="color: rgba(211, 208, 200, 255); background_color: rgba(45, 45, 45, 255)">" x = "</span>
-                    <span style="color: rgba(249, 145, 87, 255); background_color: rgba(45, 45, 45, 255)">"2"</span>
-                    <span style="color: rgba(211, 208, 200, 255); background_color: rgba(45, 45, 45, 255)">";\n"</span>
-                    <span style="color: rgba(204, 153, 204, 255); background_color: rgba(45, 45, 45, 255)">"let"</span>
-                    <span style="color: rgba(211, 208, 200, 255); background_color: rgba(45, 45, 45, 255)">" y = "</span>
-                    <span style="color: rgba(249, 145, 87, 255); background_color: rgba(45, 45, 45, 255)">"3"</span>
-                    <span style="color: rgba(211, 208, 200, 255); background_color: rgba(45, 45, 45, 255)">";\n"</span>
+                    <span style="color: rgba(204, 153, 204, 255)">"let"</span>
+                    <span style="color: rgba(211, 208, 200, 255)">" x = "</span>
+                    <span style="color: rgba(249, 145, 87, 255)">"2"</span>
+                    <span style="color: rgba(211, 208, 200, 255)">";\n"</span>
+                    <span style="color: rgba(204, 153, 204, 255)">"let"</span>
+                    <span style="color: rgba(211, 208, 200, 255)">" y = "</span>
+                    <span style="color: rgba(249, 145, 87, 255)">"3"</span>
+                    <span style="color: rgba(211, 208, 200, 255)">";\n"</span>
                 </pre>
             </blockquote>
         </div>
@@ -257,12 +284,12 @@ fn codeblock_crlf_merges_across_lines() {
     let _el2 = dom! {
         <div>
             <pre>
-                <span style="color: rgba(116, 115, 105, 255); background_color: rgba(45, 45, 45, 255)">"/* multi-line\ncomment */"</span>
-                <span style="color: rgba(211, 208, 200, 255); background_color: rgba(45, 45, 45, 255)">"\n"</span>
-                <span style="color: rgba(204, 153, 204, 255); background_color: rgba(45, 45, 45, 255)">"let"</span>
-                <span style="color: rgba(211, 208, 200, 255); background_color: rgba(45, 45, 45, 255)">" a = "</span>
-                <span style="color: rgba(249, 145, 87, 255); background_color: rgba(45, 45, 45, 255)">"1"</span>
-                <span style="color: rgba(211, 208, 200, 255); background_color: rgba(45, 45, 45, 255)">";\n"</span>
+                <span style="color: rgba(116, 115, 105, 255)">"/* multi-line\ncomment */"</span>
+                <span style="color: rgba(211, 208, 200, 255)">"\n"</span>
+                <span style="color: rgba(204, 153, 204, 255)">"let"</span>
+                <span style="color: rgba(211, 208, 200, 255)">" a = "</span>
+                <span style="color: rgba(249, 145, 87, 255)">"1"</span>
+                <span style="color: rgba(211, 208, 200, 255)">";\n"</span>
             </pre>
         </div>
     };
@@ -293,10 +320,10 @@ fn codeblock_with_event_inserted_after_code() {
     let _el2 = dom! {
         <div>
             <pre>
-                <span style="color: rgba(204, 153, 204, 255); background_color: rgba(45, 45, 45, 255)">"let"</span>
-                <span style="color: rgba(211, 208, 200, 255); background_color: rgba(45, 45, 45, 255)">" x = "</span>
-                <span style="color: rgba(249, 145, 87, 255); background_color: rgba(45, 45, 45, 255)">"2"</span>
-                <span style="color: rgba(211, 208, 200, 255); background_color: rgba(45, 45, 45, 255)">";\n"</span>
+                <span style="color: rgba(204, 153, 204, 255)">"let"</span>
+                <span style="color: rgba(211, 208, 200, 255)">" x = "</span>
+                <span style="color: rgba(249, 145, 87, 255)">"2"</span>
+                <span style="color: rgba(211, 208, 200, 255)">";\n"</span>
                 <button>"Copy"</button>
             </pre>
         </div>
