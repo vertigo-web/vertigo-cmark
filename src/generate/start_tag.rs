@@ -184,7 +184,7 @@ where
                     .attr("class", "footnote-definition-label")
                     .child(DomText::new(number.to_string()));
                 if !styling.sup.groups.is_empty() {
-                    sup_element = sup_element.css(&styling.sub);
+                    sup_element = sup_element.css(&styling.sup);
                 }
                 self.push_node(
                     DomElement::new("div")
