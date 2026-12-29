@@ -14,8 +14,12 @@ static THEME: LazyLock<Theme> =
     LazyLock::new(|| ThemeSet::load_defaults().themes["base16-eighties.dark"].clone());
 
 pub fn highlight(info: &str, s: &str) -> Vec<DomElement> {
+    // More may follow the language: `rust,ignore`, `rust title="main.rs"`. The whole info goes
+    // first, as there are names with spaces: `Batch File`
+    let language = info.split([' ', '\t', ',']).next().unwrap_or_default();
     let syntax = SYNTAXES
         .find_syntax_by_token(info)
+        .or_else(|| SYNTAXES.find_syntax_by_token(language))
         .unwrap_or_else(|| SYNTAXES.find_syntax_plain_text());
     let mut h = HighlightLines::new(syntax, &THEME);
 
