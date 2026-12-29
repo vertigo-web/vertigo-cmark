@@ -1,14 +1,14 @@
 use pulldown_cmark::Options;
+#[cfg(any(feature = "html", feature = "simple_html"))]
 use vertigo::{
     Css,
     dev::inspect::{DomDebugFragment, log_start},
     dom,
 };
 
-use crate::{
-    CMarkStyle, SafeHtml, events_to_vertigo,
-    table_spans::{Align, Cell, Table, blocks, events, find, is_delimiter_row},
-};
+use crate::table_spans::{Align, Cell, Table, blocks, find, is_delimiter_row};
+#[cfg(any(feature = "html", feature = "simple_html"))]
+use crate::{CMarkStyle, SafeHtml, events_to_vertigo, table_spans::events};
 
 const VOTES: &str = "\
 | Wiersz | Głosy ważne            || Kwota za głos |
