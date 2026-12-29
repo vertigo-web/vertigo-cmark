@@ -30,5 +30,7 @@ where
 {
     #[cfg(feature = "syntect")]
     let iter = pulldown_cmark::TextMergeStream::new(iter.fuse());
+    #[cfg(any(feature = "html", feature = "simple_html"))]
+    let iter = html::join_lines(iter);
     VertigoWriter::new(Box::new(iter), styling, policy).run()
 }

@@ -1,5 +1,7 @@
 // Based on https://github.com/pulldown-cmark/pulldown-cmark/blob/master/pulldown-cmark/src/html.rs
 
+use std::iter;
+
 use pulldown_cmark::Event;
 use vertigo::{Css, DomElement, DomNode, log};
 
@@ -16,6 +18,26 @@ const VOID_ELEMENTS: &[&str] = &[
 /// Elements of a table holding rows or cells, not text — white space between their tags
 /// is no content of theirs, as browsers parse HTML.
 const TABLE_STRUCTURE: &[&str] = &["table", "thead", "tbody", "tfoot", "tr"];
+
+/// Joins consecutive lines of raw HTML into one event. pulldown-cmark gives an HTML block line
+/// by line, while a tag, a comment or a script may go over several of them.
+pub(super) fn join_lines<'a>(
+    events: impl Iterator<Item = Event<'a>>,
+) -> impl Iterator<Item = Event<'a>> {
+    let mut events = events.peekable();
+    iter::from_fn(move || match events.next()? {
+        Event::Html(line) => {
+            let mut html = line.into_string();
+            while let Some(Event::Html(line)) =
+                events.next_if(|event| matches!(event, Event::Html(_)))
+            {
+                html.push_str(&line);
+            }
+            Some(Event::Html(html.into()))
+        }
+        event => Some(event),
+    })
+}
 
 impl<'a, I> VertigoWriter<'a, I>
 where
@@ -127,7 +149,7 @@ where
                 Token::EndOfFile | Token::Comment(_) | Token::Doctype(_) => {}
             }
         }
-        // text after the last tag — a line of an HTML block
+        // text after the last tag
         consume_chars(self, &mut chars);
     }
 

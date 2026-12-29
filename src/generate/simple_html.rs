@@ -186,7 +186,12 @@ fn markup(rest: &str) -> Option<(Option<Token>, usize)> {
             } else if body.starts_with("->") {
                 6
             } else {
-                body.find("-->").map_or(rest.len(), |end| 4 + end + 3)
+                // `--!>` ends a comment too
+                ["-->", "--!>"]
+                    .iter()
+                    .filter_map(|end| body.find(end).map(|at| 4 + at + end.len()))
+                    .min()
+                    .unwrap_or(rest.len())
             };
             Some((None, len))
         }
@@ -497,6 +502,7 @@ mod tests {
     fn what_is_no_tag() {
         assert_eq!(read("1 < 2, <3, <>, x<"), r#""1 < 2, <3, <>, x<""#);
         assert_eq!(read("a <!-- <b> --> c <!---> d <!-->e"), r#""a  c  d e""#);
+        assert_eq!(read("a <!-- <b> --!> c --> d"), r#""a  c --> d""#);
         assert_eq!(read("<!DOCTYPE html><?xml ?></>x</ y>z"), r#""xz""#);
     }
 
@@ -595,6 +601,7 @@ mod tests {
             r#"<a href="jav&#x61;script:x">"#,
             "1 < 2, <3, <>, x<",
             "a <!-- <b> --> c <!---> d <!-->e",
+            "a <!-- <b> --!> c --> d <!----!>e <!-- --! > --> f",
             "<!DOCTYPE html></>x</ y>z",
             "a <b",
             "a <b title=\"x",
