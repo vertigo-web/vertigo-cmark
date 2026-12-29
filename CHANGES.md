@@ -32,6 +32,8 @@
   `[label]`) work in the cells, wherever in the document they are defined
 * The number in front of a footnote gets the `sup` style, not `sub`
 * `SafeHtml` keeps `<tfoot>`
+* `table_spans::events` and `find`: a table in the front matter is left as text.
+  It made all the tables after it disappear
 
 ## 0.1.7 - 2026-11-29
 

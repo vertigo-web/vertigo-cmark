@@ -1,4 +1,4 @@
-use pulldown_cmark::Options;
+use pulldown_cmark::{Event, Options};
 #[cfg(any(feature = "html", feature = "simple_html"))]
 use vertigo::{
     Css,
@@ -6,9 +6,12 @@ use vertigo::{
     dom,
 };
 
-use crate::table_spans::{Align, Cell, Table, blocks, find, is_delimiter_row};
 #[cfg(any(feature = "html", feature = "simple_html"))]
-use crate::{CMarkStyle, SafeHtml, events_to_vertigo, table_spans::events};
+use crate::{CMarkStyle, SafeHtml, events_to_vertigo};
+use crate::{
+    METADATA_OPTIONS,
+    table_spans::{Align, Cell, Table, blocks, events, find, is_delimiter_row},
+};
 
 const VOTES: &str = "\
 | Wiersz | Głosy ważne            || Kwota za głos |
@@ -190,6 +193,23 @@ fn markdown_tables_only() {
         .map(|(range, _)| &text[range])
         .collect();
     assert_eq!(found, ["| d |\n|---|"]);
+}
+
+#[test]
+fn table_in_front_matter() {
+    let events = events(
+        "---\nvotes: |\n| a |\n|---|\n---\n\n| b |\n|---|",
+        options() | METADATA_OPTIONS,
+    );
+    // the front matter stays as written, and the table after it is a table
+    assert_eq!(events[1], Event::Text("votes: |\n| a |\n|---|\n".into()));
+    assert_eq!(
+        events[3..5],
+        [
+            Event::Html("<table>\n<thead>\n<tr><th>".into()),
+            Event::Text("b".into()),
+        ]
+    );
 }
 
 #[cfg(feature = "html")]
