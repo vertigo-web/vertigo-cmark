@@ -21,6 +21,8 @@
   times faster
 * `CMarkStyle`: tables no longer get `border: 1`, which isn't valid CSS, so it never
   showed up
+* An app using `events_to_vertigo` next to `to_vertigo` gets one copy of the
+  renderer, not two: about 20 KB less wasm
 
 ### Fixed
 

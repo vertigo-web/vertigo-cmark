@@ -33,9 +33,12 @@ pub fn generate_tree<'a, I>(
 where
     I: Iterator<Item = Event<'a>> + 'a,
 {
+    // One type for all kinds of iterators, or each would bring its own copy of the writer into
+    // the wasm
+    let iter: Box<dyn Iterator<Item = Event<'a>> + 'a> = Box::new(iter);
     #[cfg(feature = "syntect")]
     let iter = pulldown_cmark::TextMergeStream::new(iter.fuse());
     #[cfg(any(feature = "html", feature = "simple_html"))]
     let iter = html::join_lines(iter);
-    VertigoWriter::new(Box::new(iter), styling, policy).run(root)
+    VertigoWriter::new(iter, styling, policy).run(root)
 }
