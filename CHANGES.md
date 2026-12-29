@@ -19,6 +19,9 @@
   render as an empty `div`
 * `syntect` feature: code is highlighted also when more than the language is given
   after the fence: `rust,ignore`, `rust title="main.rs"`
+* `syntect` feature: styles of highlighted code are valid CSS, so bold, italic and
+  the background of errors in the code show up. The background of the theme
+  itself, which never showed up either, is left to the `codeblock` style
 * Raw HTML: a tag, a comment or a script going over several lines is read as
   a whole. Text inside such a comment was rendered, and such a tag came out as
   text

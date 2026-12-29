@@ -72,7 +72,7 @@ dolor sit amet
     let el1_str = DomDebugFragment::from_log().to_pseudo_html();
 
     log_start();
-    let _el2 = dom! { <div><pre style={TEST_STYLE}><span style="color: rgba(211, 208, 200, 255); background_color: rgba(45, 45, 45, 255)">"dolor sit amet\n"</span></pre></div> };
+    let _el2 = dom! { <div><pre style={TEST_STYLE}><span style="color: rgba(211, 208, 200, 255)">"dolor sit amet\n"</span></pre></div> };
     let el2_str = DomDebugFragment::from_log().to_pseudo_html();
 
     assert_eq!(el1_str, el2_str);
