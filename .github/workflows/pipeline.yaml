@@ -15,10 +15,83 @@ env:
 
 jobs:
 
+  stable:
+    name: Stable fmt + docs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      SCCACHE_GHA_CACHE_NAME: "stable"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: mozilla-actions/sccache-action@v0.0.9
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: "deps-cache-stable"
+          cache-targets: "false" # IMPORTANT: Let sccache handle target artifacts
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
+          components: rustfmt
+
+      # Formatting check
+      - name: Check formatting
+        run: cargo fmt -- --check
+
+      # Docs (broken intra-doc links fail the job)
+      - name: Docs
+        run: cargo doc --no-deps --all-features --locked
+        env:
+          RUSTDOCFLAGS: -D warnings
+
+  # The features replace parts of each other, so code and tests used with one set of them
+  # aren't even compiled with another
+  features:
+    name: Stable clippy + tests + wasm32 build (${{ matrix.features || 'no features' }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false # Show every set that fails, not just the first one
+      matrix:
+        features:
+          - ""
+          - html
+          - simple_html
+          - syntect
+          - html,syntect
+          - simple_html,syntect
+          - html,simple_html,syntect
+    env:
+      SCCACHE_GHA_CACHE_NAME: "stable"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: mozilla-actions/sccache-action@v0.0.9
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: "deps-cache-stable"
+          cache-targets: "false" # IMPORTANT: Let sccache handle target artifacts
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
+          target: wasm32-unknown-unknown
+          components: clippy
+
+      # Clippy checks (plain cargo so warnings fail the job)
+      - name: Clippy
+        run: cargo clippy --all-targets --no-default-features --features "${{ matrix.features }}" --locked
+
+      # Unit tests and doctests
+      - name: Unit tests
+        run: cargo test --no-default-features --features "${{ matrix.features }}" --locked
+
+      # Build library for the browser
+      - name: Build wasm32
+        run: cargo build --no-default-features --features "${{ matrix.features }}" --target wasm32-unknown-unknown --locked
+
   nightly:
     name: Nightly clippy + wasm32 tests
     runs-on: ubuntu-latest
-    continue-on-error: true
     permissions:
       contents: read
       checks: write        # Required for Clippy Check output
