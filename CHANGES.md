@@ -31,6 +31,7 @@
 * `table_spans::events`: references to links and images (`[text][label]`,
   `[label]`) work in the cells, wherever in the document they are defined
 * The number in front of a footnote gets the `sup` style, not `sub`
+* `SafeHtml` keeps `<tfoot>`
 
 ## 0.1.7 - 2026-11-29
 

@@ -190,6 +190,28 @@ fn unclosed_block_closes_with_document() {
 }
 
 #[test]
+fn table_with_a_footer() {
+    log_start();
+    let _el1 = to_vertigo(
+        "<table>\n<tbody><tr><td>1</td></tr></tbody>\n<tfoot><tr><td>Sum</td></tr></tfoot>\n</table>",
+    );
+    let el1_str = DomDebugFragment::from_log().to_pseudo_html();
+
+    log_start();
+    let _el2 = dom! {
+        <div>
+            <table>
+                <tbody><tr><td>"1"</td></tr></tbody>
+                <tfoot><tr><td>"Sum"</td></tr></tfoot>
+            </table>
+        </div>
+    };
+    let el2_str = DomDebugFragment::from_log().to_pseudo_html();
+
+    assert_eq!(el1_str, el2_str);
+}
+
+#[test]
 fn text_line_of_html_block() {
     log_start();
     let _el1 = to_vertigo("<div title=\"box\">\nText in block\n</div>");
