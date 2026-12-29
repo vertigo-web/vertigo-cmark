@@ -104,6 +104,32 @@ example
 }
 
 #[test]
+fn codeblock_info_with_more_than_language() {
+    let rendered = |info: &str, code: &str| {
+        log_start();
+        let _el = to_vertigo(&format!("```{info}\n{code}\n```"));
+        DomDebugFragment::from_log().to_pseudo_html()
+    };
+
+    let rust = rendered("rust", "let x = 2;");
+    assert_ne!(rust, rendered("unknown", "let x = 2;"));
+    for info in [
+        "rust,ignore",
+        "rust, ignore",
+        "rust title=\"main.rs\"",
+        "Rust\tignore",
+    ] {
+        assert_eq!(rendered(info, "let x = 2;"), rust, "{info}");
+    }
+
+    // a name with a space
+    assert_ne!(
+        rendered("Batch File", "rem comment"),
+        rendered("Batch", "rem comment")
+    );
+}
+
+#[test]
 fn codeblock_multiline_plain_merges_across_lines() {
     log_start();
     let _el1 = to_vertigo(
