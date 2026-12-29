@@ -1,6 +1,15 @@
 <!-- markdownlint-configure-file { "no-duplicate-heading": { "siblings_only": true } } -->
 
 <!-- markdownlint-disable-next-line first-line-h1 -->
+## Unreleased
+
+### Changed
+
+* `syntect` highlighting merges consecutive spans with identical styling (within
+  and across lines) and joins adjacent text events before highlighting,
+  reducing emitted DOM `<span>` nodes, preserving multi-line syntax state
+  inside blockquotes and lists, and speeding up files with CRLF line endings
+
 ## 0.1.7 - 2026-11-29
 
 ### Added

@@ -28,5 +28,7 @@ pub fn generate_tree<'a, I>(iter: I, styling: CMarkStyle, policy: &'a dyn HtmlPo
 where
     I: Iterator<Item = Event<'a>> + 'a,
 {
+    #[cfg(feature = "syntect")]
+    let iter = pulldown_cmark::TextMergeStream::new(iter.fuse());
     VertigoWriter::new(Box::new(iter), styling, policy).run()
 }

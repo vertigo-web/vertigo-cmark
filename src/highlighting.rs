@@ -14,22 +14,32 @@ pub fn highlight(info: &str, s: &str) -> Vec<DomElement> {
         .unwrap_or_else(|| ps.find_syntax_plain_text());
     let mut h = HighlightLines::new(syntax, &ts.themes["base16-eighties.dark"]);
 
-    let mut output = vec![];
+    let mut merged: Vec<(Style, String)> = Vec::new();
     for line in LinesWithEndings::from(s) {
         // LinesWithEndings enables use of newlines mode
         let ranges: Vec<(Style, &str)> = h.highlight_line(line, &ps).unwrap();
-        let line = generate_line(&ranges);
-        output.extend(line);
+        append_merged(&mut merged, ranges);
     }
-    output
+
+    merged
+        .iter()
+        .map(|(style, txt)| generate_span(style, txt))
+        .collect()
 }
 
-pub fn generate_line(inputs: &[(Style, &str)]) -> Vec<DomElement> {
-    let mut spans = vec![];
+fn append_merged<'a>(
+    merged: &mut Vec<(Style, String)>,
+    inputs: impl IntoIterator<Item = (Style, &'a str)>,
+) {
     for (style, txt) in inputs {
-        spans.push(generate_span(style, txt));
+        if let Some((last_style, last_txt)) = merged.last_mut()
+            && *last_style == style
+        {
+            last_txt.push_str(txt);
+        } else {
+            merged.push((style, txt.to_owned()));
+        }
     }
-    spans
 }
 
 pub fn generate_span(style: &Style, txt: &str) -> DomElement {
@@ -57,4 +67,77 @@ pub fn generate_span(style: &Style, txt: &str) -> DomElement {
 pub fn color_to_css(color: &Color) -> String {
     let Color { r, g, b, a } = color;
     format!("rgba({r}, {g}, {b}, {a})")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn style(fg: (u8, u8, u8), bg: (u8, u8, u8), font_style: FontStyle) -> Style {
+        Style {
+            foreground: Color {
+                r: fg.0,
+                g: fg.1,
+                b: fg.2,
+                a: 255,
+            },
+            background: Color {
+                r: bg.0,
+                g: bg.1,
+                b: bg.2,
+                a: 255,
+            },
+            font_style,
+        }
+    }
+
+    #[test]
+    fn merges_consecutive_identical_styles_across_calls() {
+        let a = style((211, 208, 200), (45, 45, 45), FontStyle::empty());
+        let b = style((249, 145, 87), (45, 45, 45), FontStyle::empty());
+
+        let mut merged = Vec::new();
+        append_merged(&mut merged, [(a, " x "), (a, "="), (a, " "), (b, "2")]);
+        append_merged(&mut merged, [(b, "0"), (a, ";\n")]);
+
+        assert_eq!(
+            merged,
+            vec![
+                (a, " x = ".to_owned()),
+                (b, "20".to_owned()),
+                (a, ";\n".to_owned()),
+            ]
+        );
+    }
+
+    #[test]
+    fn separates_different_foreground_background_or_font_style() {
+        let base = style((211, 208, 200), (45, 45, 45), FontStyle::empty());
+        let diff_fg = style((204, 153, 204), (45, 45, 45), FontStyle::empty());
+        let diff_bg = style((211, 208, 200), (0, 0, 0), FontStyle::empty());
+        let diff_font = style((211, 208, 200), (45, 45, 45), FontStyle::BOLD);
+
+        let mut merged = Vec::new();
+        append_merged(
+            &mut merged,
+            [
+                (base, "a"),
+                (diff_fg, "b"),
+                (diff_bg, "c"),
+                (diff_font, "d"),
+                (base, "e"),
+            ],
+        );
+
+        assert_eq!(
+            merged,
+            vec![
+                (base, "a".to_owned()),
+                (diff_fg, "b".to_owned()),
+                (diff_bg, "c".to_owned()),
+                (diff_font, "d".to_owned()),
+                (base, "e".to_owned()),
+            ]
+        );
+    }
 }
