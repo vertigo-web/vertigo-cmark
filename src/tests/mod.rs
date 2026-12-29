@@ -11,6 +11,8 @@ mod code;
 #[cfg(feature = "syntect")]
 mod code_highlighting;
 
+mod events;
+
 #[cfg(any(feature = "html", feature = "simple_html"))]
 mod html;
 

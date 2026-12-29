@@ -1,6 +1,14 @@
 <!-- markdownlint-configure-file { "no-duplicate-heading": { "siblings_only": true } } -->
 
 <!-- markdownlint-disable-next-line first-line-h1 -->
+## Unreleased
+
+### Added
+
+* `events_to_string`, `events_from_str`: a document parsed ahead, in a build
+  script or on a server, is rendered by an app without the markdown parser:
+  150-180 KB less wasm
+
 ## 0.1.8 - 2026-12-29
 
 ### Added
