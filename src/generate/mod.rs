@@ -1,7 +1,7 @@
 // Based on https://github.com/pulldown-cmark/pulldown-cmark/blob/master/pulldown-cmark/src/html.rs
 
 use pulldown_cmark::Event;
-use vertigo::DomNode;
+use vertigo::{DomElement, DomNode};
 
 use crate::{policy::HtmlPolicy, styling::CMarkStyle};
 
@@ -22,9 +22,14 @@ mod writer;
 use writer::VertigoWriter;
 
 /// Iterate over an iterator of pulldown's events, generate DomNode for each `Event`,
-/// structure it into DOM tree and return the root node. Raw HTML and link destinations go
-/// through the `policy`.
-pub fn generate_tree<'a, I>(iter: I, styling: CMarkStyle, policy: &'a dyn HtmlPolicy) -> DomNode
+/// structure it into DOM tree inside the `root` and return it. Raw HTML and link destinations
+/// go through the `policy`.
+pub fn generate_tree<'a, I>(
+    root: DomElement,
+    iter: I,
+    styling: CMarkStyle,
+    policy: &'a dyn HtmlPolicy,
+) -> DomNode
 where
     I: Iterator<Item = Event<'a>> + 'a,
 {
@@ -32,5 +37,5 @@ where
     let iter = pulldown_cmark::TextMergeStream::new(iter.fuse());
     #[cfg(any(feature = "html", feature = "simple_html"))]
     let iter = html::join_lines(iter);
-    VertigoWriter::new(Box::new(iter), styling, policy).run()
+    VertigoWriter::new(Box::new(iter), styling, policy).run(root)
 }

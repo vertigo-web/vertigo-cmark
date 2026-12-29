@@ -1,12 +1,14 @@
 pub use pulldown_cmark::{self, Options};
 use pulldown_cmark::{Event, Parser};
-use vertigo::DomNode;
+use vertigo::{DomElement, DomNode};
 
 mod generate;
+mod inline;
 mod metadata;
 mod policy;
 mod styling;
 pub mod table_spans;
+pub use inline::inline_events;
 pub use metadata::{METADATA_OPTIONS, Metadata, metadata};
 pub use policy::{ElementAction, HtmlPolicy, SafeHtml, TrustedHtml, is_safe_url};
 pub use styling::CMarkStyle;
@@ -64,7 +66,32 @@ pub fn to_vertigo(text: &str) -> DomNode {
 /// ```
 pub fn to_vertigo_with_policy(text: &str, policy: &dyn HtmlPolicy) -> DomNode {
     let parser = Parser::new_ext(text, Options::ENABLE_TABLES);
-    generate::generate_tree(parser, CMarkStyle::default(), policy)
+    events_to_vertigo(parser, CMarkStyle::default(), policy)
+}
+
+/// Converts inline CommonMark, such as a title or a label, to a `<span>` without a paragraph
+/// in it, so it fits in a heading, a link or a sentence.
+///
+/// What would start a block is just text here: "1. Introduction" keeps its number, see
+/// [`inline_events`].
+///
+/// Raw HTML and link destinations are filtered by [`SafeHtml`]. For another element, options,
+/// styling or policy, see [`events_to_vertigo_with_root`].
+///
+/// ```
+/// use vertigo::dom;
+/// use vertigo_cmark::to_vertigo_inline;
+///
+/// let _title = dom! { <h2>{to_vertigo_inline("Styling with `css!`")}</h2> };
+/// ```
+pub fn to_vertigo_inline(text: &str) -> DomNode {
+    let source = inline::rest_of_paragraph(text);
+    events_to_vertigo_with_root(
+        DomElement::new("span"),
+        inline::events(&source, Options::empty()),
+        CMarkStyle::default(),
+        &SafeHtml,
+    )
 }
 
 /// Converts a document that may start with a metadata block (front matter) to Vertigo tree,
@@ -79,7 +106,7 @@ pub fn to_vertigo_with_policy(text: &str, policy: &dyn HtmlPolicy) -> DomNode {
 /// ```
 pub fn to_vertigo_with_metadata(text: &str) -> (Option<Metadata>, DomNode) {
     let parser = Parser::new_ext(text, Options::ENABLE_TABLES | METADATA_OPTIONS);
-    let node = generate::generate_tree(parser, CMarkStyle::default(), &SafeHtml);
+    let node = events_to_vertigo(parser, CMarkStyle::default(), &SafeHtml);
     (metadata(text), node)
 }
 
@@ -88,7 +115,7 @@ pub fn to_vertigo_with_metadata(text: &str) -> (Option<Metadata>, DomNode) {
 /// Raw HTML and link destinations are filtered by [`SafeHtml`].
 pub fn to_vertigo_opts(text: &str, opts: Options) -> DomNode {
     let parser = Parser::new_ext(text, opts);
-    generate::generate_tree(parser, CMarkStyle::default(), &SafeHtml)
+    events_to_vertigo(parser, CMarkStyle::default(), &SafeHtml)
 }
 
 /// Converts a CommonMark string to Vertigo tree with default options and provided [styling](CMarkStyle).
@@ -96,7 +123,7 @@ pub fn to_vertigo_opts(text: &str, opts: Options) -> DomNode {
 /// Raw HTML and link destinations are filtered by [`SafeHtml`].
 pub fn to_vertigo_styled(text: &str, style: CMarkStyle) -> DomNode {
     let parser = Parser::new_ext(text, Options::ENABLE_TABLES);
-    generate::generate_tree(parser, style, &SafeHtml)
+    events_to_vertigo(parser, style, &SafeHtml)
 }
 
 /// Converts a CommonMark string to Vertigo tree with provided [Options] and provided [styling](CMarkStyle).
@@ -106,7 +133,7 @@ pub fn to_vertigo_styled(text: &str, style: CMarkStyle) -> DomNode {
 /// Raw HTML and link destinations are filtered by [`SafeHtml`].
 pub fn to_vertigo_opts_styled(text: &str, opts: Options, style: CMarkStyle) -> DomNode {
     let parser = Parser::new_ext(text, opts);
-    generate::generate_tree(parser, style, &SafeHtml)
+    events_to_vertigo(parser, style, &SafeHtml)
 }
 
 /// Converts a stream of pulldown-cmark [events](Event) to Vertigo tree with provided
@@ -131,5 +158,38 @@ where
     I: IntoIterator<Item = Event<'a>>,
     I::IntoIter: 'a,
 {
-    generate::generate_tree(events.into_iter(), style, policy)
+    events_to_vertigo_with_root(DomElement::new("div"), events, style, policy)
+}
+
+/// Converts a stream of pulldown-cmark [events](Event) to Vertigo tree, as
+/// [`events_to_vertigo`] does, but inside the provided element instead of a `<div>`. The
+/// `container` style, if there is one, replaces the `css` of the element.
+///
+/// With [`inline_events`] it is [`to_vertigo_inline`] for any element, options, styling
+/// and policy:
+///
+/// ```
+/// use vertigo::DomElement;
+/// use vertigo_cmark::{
+///     CMarkStyle, Options, SafeHtml, events_to_vertigo_with_root, inline_events,
+/// };
+///
+/// let _title = events_to_vertigo_with_root(
+///     DomElement::new("h2").attr("id", "news"),
+///     inline_events("~~Old~~ news", Options::ENABLE_STRIKETHROUGH),
+///     CMarkStyle::default(),
+///     &SafeHtml,
+/// );
+/// ```
+pub fn events_to_vertigo_with_root<'a, I>(
+    root: DomElement,
+    events: I,
+    style: CMarkStyle,
+    policy: &'a dyn HtmlPolicy,
+) -> DomNode
+where
+    I: IntoIterator<Item = Event<'a>>,
+    I::IntoIter: 'a,
+{
+    generate::generate_tree(root, events.into_iter(), style, policy)
 }

@@ -12,8 +12,8 @@ impl<'a, I> VertigoWriter<'a, I>
 where
     I: Iterator<Item = Event<'a>>,
 {
-    pub(super) fn run(mut self) -> DomNode {
-        self.push_element_styled(DomElement::new("div"), &self.styling.clone().container);
+    pub(super) fn run(mut self, root: DomElement) -> DomNode {
+        self.push_element_styled(root, &self.styling.clone().container);
         while let Some(event) = self.iter.next() {
             // inside an element removed with its content only the structure of the document
             // (and raw HTML with the end tag) goes on
