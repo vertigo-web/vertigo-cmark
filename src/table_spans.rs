@@ -489,7 +489,7 @@ pub fn find(text: &str, options: Options) -> Vec<(Range<usize>, Table)> {
 /// Each table gives way to a placeholder before the text is parsed, so the parser still reads
 /// the document as a whole: footnotes and link definitions work around the tables. A cell's
 /// content is read as the cell of a GFM table — inline only, `# text` is no heading — and
-/// a footnote reference in it refers to the footnotes of the document.
+/// references in it, to links, images and footnotes, refer to the definitions in the document.
 pub fn events(text: &str, options: Options) -> Vec<Event<'static>> {
     let tables = match options.contains(Options::ENABLE_TABLES) {
         true => find(text, options),
@@ -510,14 +510,20 @@ pub fn events(text: &str, options: Options) -> Vec<Event<'static>> {
     }
     source.push_str(&text[last..]);
 
-    let parsed: Vec<Event<'_>> = Parser::new_ext(&source, options).collect();
-    let labels: Vec<String> = parsed
-        .iter()
-        .filter_map(|event| match event {
-            Event::Start(Tag::FootnoteDefinition(label)) => Some(label.to_string()),
-            _ => None,
-        })
-        .collect();
+    let parser = Parser::new_ext(&source, options);
+    let mut cells = cells_source(&tables);
+    for (label, definition) in parser.reference_definitions().iter() {
+        let dest = encoded(&definition.dest);
+        let title = encoded(definition.title.as_deref().unwrap_or_default());
+        cells.push_str(&format!("\n[{label}]: <{dest}> \"{title}\"\n"));
+    }
+    let parsed: Vec<Event<'_>> = parser.collect();
+    for event in &parsed {
+        if let Event::Start(Tag::FootnoteDefinition(label)) = event {
+            cells.push_str(&format!("\n[^{label}]: -\n"));
+        }
+    }
+    let mut cells = Parser::new_ext(&cells, options);
 
     let mut out = Vec::with_capacity(parsed.len());
     let mut next = 0;
@@ -532,7 +538,7 @@ pub fn events(text: &str, options: Options) -> Vec<Event<'static>> {
             && let Some((_, table)) = tables.get(next)
             && html.trim_end() == placeholder(next)
         {
-            table_events(table, &labels, options, &mut out);
+            table_events(table, &mut cells, &mut out);
             next += 1;
             index += 3;
             continue;
@@ -547,7 +553,39 @@ fn placeholder(index: usize) -> String {
     format!("<!--table-spans-{index}-->")
 }
 
-fn table_events(table: &Table, labels: &[String], options: Options, out: &mut Vec<Event<'static>>) {
+/// The content of all the cells as one GFM table: a single column, a row for each cell.
+///
+/// They are read together, not one by one: the definitions they refer to are read with them, and
+/// pulldown-cmark limits what references may expand to only within one text — a long link used
+/// in every cell would blow a small document up.
+fn cells_source(tables: &[(Range<usize>, Table)]) -> String {
+    let mut source = String::new();
+    for cell in tables.iter().flat_map(|(_, table)| &table.rows).flatten() {
+        let header = source.is_empty();
+        // a lone `\r` ends a line in Markdown
+        let text = cell.text.replace('\r', " ").replace('|', "\\|");
+        source.push_str(&format!("| {text} |\n"));
+        if header {
+            source.push_str("| - |\n");
+        }
+    }
+    source
+}
+
+/// Text for a link definition: all but letters and digits as character references, so that
+/// nothing in it means anything there.
+fn encoded(text: &str) -> String {
+    text.chars()
+        .map(|c| match c.is_alphanumeric() {
+            true => c.to_string(),
+            false => format!("&#{};", u32::from(c)),
+        })
+        .collect()
+}
+
+/// The events of a table, taking the events of its cells' content from `cells`: the parser
+/// of [`cells_source`], which has come to the first cell of this table.
+fn table_events(table: &Table, cells: &mut Parser<'_>, out: &mut Vec<Event<'static>>) {
     let mut tags = String::new();
     let flush = |tags: &mut String, out: &mut Vec<Event<'static>>| {
         if !tags.is_empty() {
@@ -556,31 +594,17 @@ fn table_events(table: &Table, labels: &[String], options: Options, out: &mut Ve
     };
     table.walk(|piece| match piece {
         Piece::Html(html) => tags.push_str(html),
-        Piece::Content(cell) => {
+        Piece::Content(_) => {
             flush(&mut tags, out);
-            cell_events(&cell.text, labels, options, out);
+            out.extend(
+                cells
+                    .by_ref()
+                    .skip_while(|event| *event != Event::Start(Tag::TableCell))
+                    .skip(1)
+                    .take_while(|event| *event != Event::End(TagEnd::TableCell))
+                    .map(Event::into_static),
+            );
         }
     });
     flush(&mut tags, out);
-}
-
-/// The events of a cell's content: what pulldown-cmark makes of it as the cell of a GFM table,
-/// with the document's footnotes defined.
-fn cell_events(text: &str, labels: &[String], options: Options, out: &mut Vec<Event<'static>>) {
-    if text.is_empty() {
-        return;
-    }
-    let mut source = format!("| {} |\n| - |\n", text.replace('|', "\\|"));
-    for label in labels {
-        source.push_str(&format!("\n[^{label}]: -\n"));
-    }
-    let mut inside = false;
-    for event in Parser::new_ext(&source, options) {
-        match event {
-            Event::Start(Tag::TableCell) => inside = true,
-            Event::End(TagEnd::TableCell) => break,
-            event if inside => out.push(event.into_static()),
-            _ => {}
-        }
-    }
 }
