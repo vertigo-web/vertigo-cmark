@@ -1,6 +1,6 @@
 use vertigo::Css;
 
-#[derive(Clone)]
+#[derive(Clone, Default)]
 pub struct CMarkStyle {
     pub blockquote: Css,
     pub codeblock: Css,
@@ -33,42 +33,6 @@ pub struct CMarkStyle {
     pub ul: Css,
 }
 
-impl Default for CMarkStyle {
-    fn default() -> Self {
-        Self {
-            blockquote: Css::default(),
-            codeblock: Css::default(),
-            container: Css::default(),
-            dd: Css::default(),
-            del: Css::default(),
-            dl: Css::default(),
-            dt: Css::default(),
-            em: Css::default(),
-            h1: Css::default(),
-            h2: Css::default(),
-            h3: Css::default(),
-            h4: Css::default(),
-            h5: Css::default(),
-            h6: Css::default(),
-            img: Css::default(),
-            li: Css::default(),
-            a: Css::default(),
-            ol: Css::default(),
-            p: Css::default(),
-            strong: Css::default(),
-            sub: Css::default(),
-            sup: Css::default(),
-            table: Css::str("border: 1"),
-            tbody: Css::default(),
-            td: Css::default(),
-            th: Css::default(),
-            thead: Css::default(),
-            tr: Css::default(),
-            ul: Css::default(),
-        }
-    }
-}
-
 impl CMarkStyle {
     /// Returns a style preset that restores browser-default typography,
     /// suitable for use when Tailwind preflight has reset all element styles.
@@ -93,7 +57,7 @@ impl CMarkStyle {
             a: Css::str("color: #4f46e5; text-decoration: underline;"),
             strong: Css::str("font-weight: 700;"),
             em: Css::str("font-style: italic;"),
-            table: Css::str("border-collapse: collapse; width: 100%; margin: 0.75em 0; border: 1"),
+            table: Css::str("border-collapse: collapse; width: 100%; margin: 0.75em 0;"),
             th: Css::str(
                 "border: 1px solid #d1d5db; padding: 0.5em 0.75em; background: #f9fafb; font-weight: 600; text-align: left;",
             ),
