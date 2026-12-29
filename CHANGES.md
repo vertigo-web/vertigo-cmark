@@ -12,6 +12,8 @@
 * `syntect` highlighting loads syntaxes and the theme once instead of for each
   code block, which makes blocks after the first one of a language about 30
   times faster
+* `CMarkStyle`: tables no longer get `border: 1`, which isn't valid CSS, so it never
+  showed up
 
 ### Fixed
 
