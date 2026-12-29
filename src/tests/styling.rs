@@ -319,7 +319,7 @@ Lorem **ipsum** *dolor* sit[^1] ~amet~ ~~plumeth~~
                 <sub style={SUB_STYLE}>"amet"</sub>" "
                 <del style={DEL_STYLE}>"plumeth"</del>
             </p>
-            <div class="footnote-definition" id="1"><sup class="footnote-definition-label" style="color: blue">"1"</sup><p>"Legend"</p></div>
+            <div class="footnote-definition" id="1"><sup class="footnote-definition-label" style="color: gray">"1"</sup><p>"Legend"</p></div>
         </div>
     };
     let el2_str = DomDebugFragment::from_log().to_pseudo_html();
