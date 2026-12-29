@@ -448,8 +448,8 @@ pub fn blocks(text: &str) -> Vec<Range<usize>> {
     blocks
 }
 
-/// The tables of a Markdown text, where Markdown has them: not in code, raw HTML, quotations,
-/// lists or footnotes — pulldown-cmark reads plain GFM tables there.
+/// The tables of a Markdown text, where Markdown has them: not in the front matter, code or raw
+/// HTML, nor in quotations, lists or footnotes — pulldown-cmark reads plain GFM tables there.
 pub fn find(text: &str, options: Options) -> Vec<(Range<usize>, Table)> {
     let candidates = blocks(text);
     if candidates.is_empty() {
@@ -466,6 +466,7 @@ pub fn find(text: &str, options: Options) -> Vec<(Range<usize>, Table)> {
                         | Tag::BlockQuote(_)
                         | Tag::List(_)
                         | Tag::FootnoteDefinition(_)
+                        | Tag::MetadataBlock(_)
                 )
             )
             .then_some(range)
