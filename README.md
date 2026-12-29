@@ -83,6 +83,8 @@ fn app() -> DomNode {
 - [x] Html read by a small tokenizer (`simple_html` feature instead of `html`), for
   hand-written HTML: about 150 KB less wasm, see below
 - [x] Metadata block (front matter, `---` YAML or `+++` TOML), read apart and not rendered
+- [x] Documents parsed ahead, in a build script or on a server, so the app has no markdown
+  parser: 150-180 KB less wasm, see below
 
 ## Raw HTML and the size of the wasm
 
@@ -107,6 +109,75 @@ the common named ones (`&amp;`, `&lt;`, `&nbsp;`, `&mdash;`, `&copy;`…). What 
 
 Whichever reads, every element and attribute goes through the `HtmlPolicy`. With both
 features on, `html` reads.
+
+## Documents parsed ahead
+
+The markdown parser is 150-180 KB of an app's wasm (~50 KB brotli). Where the documents
+are known before the app runs, it can stay out: `events_to_string` writes a parsed document
+as text, and the app reads it with `events_from_str` and renders it with `events_to_vertigo`.
+
+For documents in files that is a job for a build script. The features of this crate are for
+rendering, so it needs none:
+
+```toml
+[dependencies]
+vertigo = "0.15"
+vertigo-cmark = "0.1"
+
+[build-dependencies]
+vertigo-cmark = { version = "0.1", default-features = false }
+```
+
+`build.rs`:
+
+```rust
+use std::{env, error::Error, fs, path::Path};
+use vertigo_cmark::{Options, events_to_string, pulldown_cmark::Parser};
+
+fn main() -> Result<(), Box<dyn Error>> {
+    println!("cargo::rerun-if-changed=content.md");
+    let markdown = fs::read_to_string("content.md")?;
+    let events = Parser::new_ext(&markdown, Options::ENABLE_TABLES);
+    let file = Path::new(&env::var("OUT_DIR")?).join("content.txt");
+    fs::write(file, events_to_string(events))?;
+    Ok(())
+}
+```
+
+`src/lib.rs`:
+
+```rust
+use vertigo::{DomNode, dom, main};
+use vertigo_cmark::{CMarkStyle, SafeHtml, events_from_str, events_to_vertigo};
+
+const CONTENT: &str = include_str!(concat!(env!("OUT_DIR"), "/content.txt"));
+
+#[main]
+fn app() -> DomNode {
+    let content = events_to_vertigo(
+        events_from_str(CONTENT),
+        CMarkStyle::default(),
+        &SafeHtml,
+    );
+    dom! {
+        <html>
+            <head/>
+            <body>{ content }</body>
+        </html>
+    }
+}
+```
+
+A server can do the same with what it sends to the app. The parser is out as long as the
+app calls none of the functions that take markdown, like `to_vertigo`. Raw HTML and links
+go through the `HtmlPolicy` when the app renders them, as always.
+
+The format of the text won't change before version 0.2 of this crate, so the text may be
+stored, and the server and the app may have different 0.1.x versions.
+
+The texts of several documents one after another are the text of all of them. Render those
+of different authors apart, though: raw HTML left open in one may go on into the next, and
+an unclosed `<script>` hides the text of all that follow.
 
 ## Security
 

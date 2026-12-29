@@ -2,12 +2,14 @@ pub use pulldown_cmark::{self, Options};
 use pulldown_cmark::{Event, Parser};
 use vertigo::{DomElement, DomNode};
 
+mod events;
 mod generate;
 mod inline;
 mod metadata;
 mod policy;
 mod styling;
 pub mod table_spans;
+pub use events::{events_from_str, events_to_string};
 pub use inline::inline_events;
 pub use metadata::{METADATA_OPTIONS, Metadata, metadata};
 pub use policy::{ElementAction, HtmlPolicy, SafeHtml, TrustedHtml, is_safe_url};
@@ -141,7 +143,8 @@ pub fn to_vertigo_opts_styled(text: &str, opts: Options, style: CMarkStyle) -> D
 ///
 /// Lets the caller adjust the events before rendering — e.g. replace a paragraph with an
 /// embed — and choose the policy: [`SafeHtml`] for text from anyone, [`TrustedHtml`] only for
-/// content you control, or your own.
+/// content you control, or your own. The events may also come from a document parsed before the
+/// app runs, see [`events_to_string`].
 ///
 /// ```
 /// use vertigo_cmark::{CMarkStyle, SafeHtml, events_to_vertigo, pulldown_cmark::{Event, Parser}};
