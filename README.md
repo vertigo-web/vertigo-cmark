@@ -62,7 +62,7 @@ fn app() -> DomNode {
 
 ## Features
 
-- [x] Regular, bod, italic, strike-through text
+- [x] Regular, bold, italic, strike-through text
 - [x] Headings
 - [x] Paragraphs
 - [x] Tables
