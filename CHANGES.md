@@ -34,6 +34,8 @@
 * `SafeHtml` keeps `<tfoot>`
 * `table_spans::events` and `find`: a table in the front matter is left as text.
   It made all the tables after it disappear
+* `events_to_vertigo`: an `End` event without its `Start` no longer makes the whole
+  document render as an empty `div`
 
 ## 0.1.7 - 2026-11-29
 

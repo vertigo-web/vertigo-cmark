@@ -212,6 +212,34 @@ fn table_with_a_footer() {
 }
 
 #[test]
+fn end_event_without_start_does_not_close_html() {
+    use pulldown_cmark::{Event, Parser, Tag};
+
+    use crate::{CMarkStyle, SafeHtml, events_to_vertigo};
+
+    log_start();
+    let events = Parser::new("<div>\n\nSome [link](/x) here\n\nMore\n\n</div>")
+        .filter(|event| !matches!(event, Event::Start(Tag::Link { .. })));
+    let _el1 = events_to_vertigo(events, CMarkStyle::default(), &SafeHtml);
+    let el1_str = DomDebugFragment::from_log().to_pseudo_html();
+
+    log_start();
+    let _el2 = dom! {
+        <div>
+            <div>
+                "\n"
+                <p>"Some link"</p>
+                " here"
+                <p>"More"</p>
+            </div>
+        </div>
+    };
+    let el2_str = DomDebugFragment::from_log().to_pseudo_html();
+
+    assert_eq!(el1_str, el2_str);
+}
+
+#[test]
 fn text_line_of_html_block() {
     log_start();
     let _el1 = to_vertigo("<div title=\"box\">\nText in block\n</div>");
