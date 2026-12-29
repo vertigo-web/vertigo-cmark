@@ -1,7 +1,7 @@
 <!-- markdownlint-configure-file { "no-duplicate-heading": { "siblings_only": true } } -->
 
 <!-- markdownlint-disable-next-line first-line-h1 -->
-## Unreleased
+## 0.1.8 - 2026-12-29
 
 ### Added
 
@@ -12,38 +12,32 @@
 
 ### Changed
 
-* `syntect` highlighting merges consecutive spans with identical styling (within
-  and across lines) and joins adjacent text events before highlighting,
-  reducing emitted DOM `<span>` nodes, preserving multi-line syntax state
-  inside blockquotes and lists, and speeding up files with CRLF line endings
-* `syntect` highlighting loads syntaxes and the theme once instead of for each
-  code block, which makes blocks after the first one of a language about 30
-  times faster
-* `CMarkStyle`: tables no longer get `border: 1`, which isn't valid CSS, so it never
-  showed up
+* `syntect` feature: adjacent pieces of code of the same style share a `<span>`
+* `syntect` feature: code blocks after the first one of a language render about
+  30 times faster
+* `CMarkStyle`: tables no longer get `border: 1`, which wasn't valid CSS
 * An app using `events_to_vertigo` next to `to_vertigo` gets one copy of the
   renderer, not two: about 20 KB less wasm
+* `html` feature requires html5tokenizer 0.5.2
 
 ### Fixed
 
-* `syntect` feature: an indented code block no longer makes the whole document
-  render as an empty `div`
-* `syntect` feature: code is highlighted also when more than the language is given
-  after the fence: `rust,ignore`, `rust title="main.rs"`
-* `syntect` feature: styles of highlighted code are valid CSS, so bold, italic and
-  the background of errors in the code show up. The background of the theme
-  itself, which never showed up either, is left to the `codeblock` style
-* Raw HTML: a tag, a comment or a script going over several lines is read as
-  a whole. Text inside such a comment was rendered, and such a tag came out as
-  text
-* `simple_html` feature: `--!>` ends a comment too
-* `table_spans::events`: references to links and images (`[text][label]`,
-  `[label]`) work in the cells, wherever in the document they are defined
-* The number in front of a footnote gets the `sup` style, not `sub`
-* `SafeHtml` keeps `<tfoot>`
-* `table_spans::events` and `find`: a table in the front matter is left as text.
-  It made all the tables after it disappear
-* `events_to_vertigo`: an `End` event without its `Start` no longer makes the whole
+* `syntect` feature: an indented code block made the whole document render as
+  an empty `div`
+* `syntect` feature: code with more than the language after the fence
+  (`rust,ignore`) wasn't highlighted
+* `syntect` feature: comments and strings over several lines lost their
+  highlighting in blockquotes, in lists and with CRLF line endings
+* `syntect` feature: bold, italic and the background of errors in the code
+  didn't show up
+* Raw HTML: a tag or a comment going over several lines came out as text
+* `simple_html` feature: `--!>` didn't end a comment
+* `table_spans::events`: references to links and images (`[text][label]`)
+  didn't work in the cells
+* `table_spans`: a table in the front matter made the tables after it disappear
+* The number in front of a footnote had the `sub` style, not `sup`
+* `SafeHtml` dropped `<tfoot>`
+* `events_to_vertigo`: an `End` event without its `Start` made the whole
   document render as an empty `div`
 
 ## 0.1.7 - 2026-11-29
