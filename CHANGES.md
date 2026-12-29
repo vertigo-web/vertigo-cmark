@@ -14,6 +14,10 @@
 
 * `syntect` feature: an indented code block no longer makes the whole document
   render as an empty `div`
+* Raw HTML: a tag, a comment or a script going over several lines is read as
+  a whole. Text inside such a comment was rendered, and such a tag came out as
+  text
+* `simple_html` feature: `--!>` ends a comment too
 
 ## 0.1.7 - 2026-11-29
 

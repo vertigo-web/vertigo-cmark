@@ -205,3 +205,90 @@ fn text_line_of_html_block() {
 
     assert_eq!(el1_str, el2_str);
 }
+
+#[test]
+fn tag_over_lines() {
+    log_start();
+    let _el1 = to_vertigo("<div\n  title=\"box\"\n>\nText in block\n</div>");
+    let el1_str = DomDebugFragment::from_log().to_pseudo_html();
+
+    log_start();
+    let _el2 = dom! {
+        <div>
+            <div title="box">"\nText in block\n"</div>
+        </div>
+    };
+    let el2_str = DomDebugFragment::from_log().to_pseudo_html();
+
+    assert_eq!(el1_str, el2_str);
+}
+
+#[test]
+fn comment_over_lines() {
+    log_start();
+    let _el1 = to_vertigo(
+        "Before\n\n<!--\n<a href=\"https://example.com/\">hidden</a>\n\nhidden too\n-->\n\nAfter",
+    );
+    let el1_str = DomDebugFragment::from_log().to_pseudo_html();
+
+    log_start();
+    let _el2 = dom! {
+        <div>
+            <p>"Before"</p>
+            "\n"
+            <p>"After"</p>
+        </div>
+    };
+    let el2_str = DomDebugFragment::from_log().to_pseudo_html();
+
+    assert_eq!(el1_str, el2_str);
+}
+
+#[test]
+fn stream_cut_inside_html_block() {
+    use pulldown_cmark::{Event, Parser};
+
+    use crate::{CMarkStyle, SafeHtml, events_to_vertigo};
+
+    log_start();
+    // the lines before the cut are rendered, the ones after it aren't
+    let events = Parser::new("<div>\nBefore\nCut\nAfter\n</div>")
+        .map_while(|event| (event != Event::Html("Cut\n".into())).then_some(event));
+    let _el1 = events_to_vertigo(events, CMarkStyle::default(), &SafeHtml);
+    let el1_str = DomDebugFragment::from_log().to_pseudo_html();
+
+    log_start();
+    let _el2 = dom! {
+        <div>
+            <div>"\nBefore\n"</div>
+        </div>
+    };
+    let el2_str = DomDebugFragment::from_log().to_pseudo_html();
+
+    assert_eq!(el1_str, el2_str);
+}
+
+#[test]
+fn event_inserted_inside_html_block() {
+    use pulldown_cmark::{Event, Parser};
+
+    use crate::{CMarkStyle, SafeHtml, events_to_vertigo};
+
+    log_start();
+    let events = Parser::new("<div>\nBefore\nAfter\n</div>").flat_map(|event| match event {
+        Event::Html(line) if &*line == "Before\n" => vec![Event::Html(line), Event::Rule],
+        event => vec![event],
+    });
+    let _el1 = events_to_vertigo(events, CMarkStyle::default(), &SafeHtml);
+    let el1_str = DomDebugFragment::from_log().to_pseudo_html();
+
+    log_start();
+    let _el2 = dom! {
+        <div>
+            <div>"\nBefore\n"<hr />"After\n"</div>
+        </div>
+    };
+    let el2_str = DomDebugFragment::from_log().to_pseudo_html();
+
+    assert_eq!(el1_str, el2_str);
+}

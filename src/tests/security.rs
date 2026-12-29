@@ -195,6 +195,34 @@ mod raw_html {
     }
 
     #[test]
+    fn script_tag_over_lines_goes_away_with_content() {
+        assert_eq!(
+            rendered("<script\n>alert(1)\n<b>bold</b>\n</script>\n\nAfter"),
+            expected(|| dom! {
+                <div>
+                    "\n"
+                    <p>"After"</p>
+                </div>
+            })
+        );
+    }
+
+    #[test]
+    fn trusted_script_stays_as_written() {
+        assert_eq!(
+            rendered_with_policy(
+                "<script>\nconst image = \"<img src=x>\";\n</script>",
+                &TrustedHtml
+            ),
+            expected(|| dom! {
+                <div>
+                    <script>"\nconst image = \"<img src=x>\";\n"</script>
+                </div>
+            })
+        );
+    }
+
+    #[test]
     fn event_handlers_and_styles_are_dropped() {
         assert_eq!(
             rendered(
