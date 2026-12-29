@@ -73,8 +73,8 @@ pub trait HtmlPolicy {
     fn destination<'u>(&self, url: &'u str, image: bool) -> Option<Cow<'u, str>>;
 }
 
-/// Elements and attributes from `ammonia`'s default whitelist, links and images only with safe
-/// destinations ([`is_safe_url`]). Scripts, styles, event handlers, frames, forms
+/// Elements and attributes from `ammonia`'s default whitelist and `<tfoot>`, links and images only
+/// with safe destinations ([`is_safe_url`]). Scripts, styles, event handlers, frames, forms
 /// and `javascript:` addresses don't get through. Elements outside the whitelist lose just
 /// their tags; `<script>` and `<style>` go away together with their content.
 #[derive(Clone, Copy, Default, Debug)]
@@ -152,6 +152,7 @@ const ELEMENTS: &[&str] = &[
     "table",
     "tbody",
     "td",
+    "tfoot",
     "th",
     "thead",
     "time",
