@@ -1,23 +1,28 @@
+use std::sync::LazyLock;
+
 use syntect::easy::HighlightLines;
-use syntect::highlighting::{Color, FontStyle, Style, ThemeSet};
+use syntect::highlighting::{Color, FontStyle, Style, Theme, ThemeSet};
 use syntect::parsing::SyntaxSet;
 use syntect::util::LinesWithEndings;
 use vertigo::DomElement;
 
-pub fn highlight(info: &str, s: &str) -> Vec<DomElement> {
-    // Load these once at the start of your program
-    let ps = SyntaxSet::load_defaults_newlines();
-    let ts = ThemeSet::load_defaults();
+/// Kept between code blocks, as it compiles the regexes of a language on first use, and that
+/// takes far longer than highlighting a block.
+static SYNTAXES: LazyLock<SyntaxSet> = LazyLock::new(SyntaxSet::load_defaults_newlines);
 
-    let syntax = ps
+static THEME: LazyLock<Theme> =
+    LazyLock::new(|| ThemeSet::load_defaults().themes["base16-eighties.dark"].clone());
+
+pub fn highlight(info: &str, s: &str) -> Vec<DomElement> {
+    let syntax = SYNTAXES
         .find_syntax_by_token(info)
-        .unwrap_or_else(|| ps.find_syntax_plain_text());
-    let mut h = HighlightLines::new(syntax, &ts.themes["base16-eighties.dark"]);
+        .unwrap_or_else(|| SYNTAXES.find_syntax_plain_text());
+    let mut h = HighlightLines::new(syntax, &THEME);
 
     let mut merged: Vec<(Style, String)> = Vec::new();
     for line in LinesWithEndings::from(s) {
         // LinesWithEndings enables use of newlines mode
-        let ranges: Vec<(Style, &str)> = h.highlight_line(line, &ps).unwrap();
+        let ranges: Vec<(Style, &str)> = h.highlight_line(line, &SYNTAXES).unwrap();
         append_merged(&mut merged, ranges);
     }
 

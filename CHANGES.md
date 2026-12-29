@@ -9,6 +9,9 @@
   and across lines) and joins adjacent text events before highlighting,
   reducing emitted DOM `<span>` nodes, preserving multi-line syntax state
   inside blockquotes and lists, and speeding up files with CRLF line endings
+* `syntect` highlighting loads syntaxes and the theme once instead of for each
+  code block, which makes blocks after the first one of a language about 30
+  times faster
 
 ### Fixed
 
