@@ -122,7 +122,16 @@ where
     }
 
     /// Pops node pushed for a markdown element, closing first raw HTML left open inside it.
-    pub(super) fn pop_markdown_node(&mut self) -> Option<DomNode> {
+    pub(super) fn pop_markdown_node(&mut self) {
+        #[cfg(any(feature = "html", feature = "simple_html"))]
+        let html_open = self.html_open.len();
+        #[cfg(not(any(feature = "html", feature = "simple_html")))]
+        let html_open = 0;
+        // An end event without its start. Only the root is left to close, and the whole document
+        // would go away with it
+        if self.soc.len() == 1 + html_open {
+            return;
+        }
         #[cfg(any(feature = "html", feature = "simple_html"))]
         while self
             .html_open
@@ -132,7 +141,7 @@ where
             self.html_open.pop();
             self.pop_node();
         }
-        self.pop_node()
+        self.pop_node();
     }
 
     pub(super) fn add_child(&mut self, child: impl Into<DomNode>) {

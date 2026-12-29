@@ -40,6 +40,32 @@ fn brackets() {
 }
 
 #[test]
+fn end_event_without_start() {
+    use pulldown_cmark::{Event, Parser, Tag};
+
+    use crate::{CMarkStyle, SafeHtml, events_to_vertigo};
+
+    log_start();
+    // a filter that takes only the start of a link away: its end closes the paragraph instead
+    let events = Parser::new("Some [link](/x) here\n\nMore")
+        .filter(|event| !matches!(event, Event::Start(Tag::Link { .. })));
+    let _el1 = events_to_vertigo(events, CMarkStyle::default(), &SafeHtml);
+    let el1_str = DomDebugFragment::from_log().to_pseudo_html();
+
+    log_start();
+    let _el2 = dom! {
+        <div>
+            <p>"Some link"</p>
+            " here"
+            <p>"More"</p>
+        </div>
+    };
+    let el2_str = DomDebugFragment::from_log().to_pseudo_html();
+
+    assert_eq!(el1_str, el2_str);
+}
+
+#[test]
 fn math() {
     use super::Options;
     let mut opts = Options::empty();
