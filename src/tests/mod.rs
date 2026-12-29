@@ -14,6 +14,7 @@ mod code_highlighting;
 #[cfg(any(feature = "html", feature = "simple_html"))]
 mod html;
 
+mod inline;
 mod lists;
 mod metadata;
 mod security;

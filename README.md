@@ -75,6 +75,8 @@ fn app() -> DomNode {
 - [x] Task list markers
 - [x] Footnotes
 - [x] Soft/hard breaks
+- [x] Inline text, f. ex. a title, in a `<span>` without a paragraph (`to_vertigo_inline`),
+  or in any other element
 - [x] Links
 - [x] Images
 - [x] Html (with `html` feature), sanitized by default

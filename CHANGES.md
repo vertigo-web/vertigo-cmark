@@ -3,6 +3,13 @@
 <!-- markdownlint-disable-next-line first-line-h1 -->
 ## Unreleased
 
+### Added
+
+* `to_vertigo_inline`: a line of text, f. ex. a title, in a `<span>` without
+  a paragraph; `1. ` or `# ` at its beginning is just text
+* `events_to_vertigo_with_root`: `events_to_vertigo` into any element, not just
+  a `<div>`; `inline_events` gives it the events of inline text
+
 ### Changed
 
 * `syntect` highlighting merges consecutive spans with identical styling (within
