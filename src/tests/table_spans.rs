@@ -236,6 +236,45 @@ fn cells_are_inline_markdown() {
 
 #[cfg(feature = "html")]
 #[test]
+fn references_in_cells() {
+    // defined below the table, in a quotation over lines, with a title, not defined at all
+    assert_eq!(
+        html(
+            "| [one][a] ||\n|---|---|\n| [B] and ![two][] | [no][such] |\n\n\
+             [a]: </one (1)> \"A \\\"title\\\"\"\n\n> [b]:\n> /b\n\n[two]: two.png\n"
+        ),
+        "<table>\n<thead>\n\
+         <tr><th colspan=\"2\"><a href=\"/one%20(1)\" title=\"A &quot;title&quot;\">one</a></th></tr>\n\
+         </thead>\n<tbody>\n\
+         <tr><td><a href=\"/b\">B</a> and <img src=\"two.png\" alt=\"two\" /></td><td>[no][such]</td></tr>\n\
+         </tbody>\n</table>\n<blockquote>\n</blockquote>\n"
+    );
+}
+
+#[cfg(feature = "html")]
+#[test]
+fn references_in_cells_dont_blow_the_document_up() {
+    let text = format!(
+        "| x ||\n|---|---|\n{}\n[a]: /{}\n",
+        "| [a] | [a] |\n".repeat(500),
+        "x".repeat(10_000)
+    );
+    // pulldown-cmark leaves references as text after the first 100 KB they give in a document
+    assert!(html(&text).len() < 200_000);
+}
+
+#[cfg(feature = "html")]
+#[test]
+fn carriage_return_in_a_cell() {
+    assert_eq!(
+        html("| a\rb ||\n|---|---|\n| c | d |"),
+        "<table>\n<thead>\n<tr><th colspan=\"2\">a b</th></tr>\n</thead>\n\
+         <tbody>\n<tr><td>c</td><td>d</td></tr>\n</tbody>\n</table>"
+    );
+}
+
+#[cfg(feature = "html")]
+#[test]
 fn plain_markdown_stays_as_it_was() {
     for text in [
         "Tekst\n\n```\n| a |\n|---|\n```",

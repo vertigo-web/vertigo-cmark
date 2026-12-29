@@ -26,6 +26,8 @@
   a whole. Text inside such a comment was rendered, and such a tag came out as
   text
 * `simple_html` feature: `--!>` ends a comment too
+* `table_spans::events`: references to links and images (`[text][label]`,
+  `[label]`) work in the cells, wherever in the document they are defined
 
 ## 0.1.7 - 2026-11-29
 
