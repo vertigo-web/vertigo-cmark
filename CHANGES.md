@@ -8,6 +8,9 @@
 * `events_to_string`, `events_from_str`: a document parsed ahead, in a build
   script or on a server, is rendered by an app without the markdown parser:
   150-180 KB less wasm
+* `HtmlPolicy::link`: an app may change the element a markdown link becomes,
+  f. ex. give it `target="_blank"`, or an `on_click` that opens a page or a panel
+  without an address
 
 ## 0.1.8 - 2026-12-29
 

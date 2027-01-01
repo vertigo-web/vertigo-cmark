@@ -17,6 +17,7 @@ mod events;
 mod html;
 
 mod inline;
+mod links;
 mod lists;
 mod metadata;
 mod security;
