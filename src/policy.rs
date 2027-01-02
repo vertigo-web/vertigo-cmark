@@ -1,4 +1,5 @@
-//! What of raw HTML and link destinations gets from markdown into the rendered tree.
+//! What of raw HTML and link destinations gets from markdown into the rendered tree, and what
+//! the links become.
 //!
 //! Markdown allows raw HTML and links to any destination, and vertigo-cmark builds DOM nodes
 //! from them directly — there is no HTML string to clean afterwards with a sanitizer like
@@ -42,10 +43,53 @@
 //! }
 //! ```
 //!
+//! The app may take over the links of the text as well, f. ex. to show what a link leads to in
+//! a panel that has no address:
+//!
+//! ```
+//! use std::borrow::Cow;
+//! use vertigo::{ClickEvent, DomElement, Value};
+//! use vertigo_cmark::{ElementAction, HtmlPolicy, SafeHtml};
+//!
+//! /// Safe HTML, where a link to `#cats` opens the page "cats" of the help.
+//! struct HelpLinks {
+//!     page: Value<String>,
+//! }
+//!
+//! impl HtmlPolicy for HelpLinks {
+//!     fn element(&self, name: &str) -> ElementAction {
+//!         SafeHtml.element(name)
+//!     }
+//!
+//!     fn attribute<'v>(&self, element: &str, name: &str, value: &'v str) -> Option<Cow<'v, str>> {
+//!         SafeHtml.attribute(element, name, value)
+//!     }
+//!
+//!     fn destination<'u>(&self, url: &'u str, image: bool) -> Option<Cow<'u, str>> {
+//!         SafeHtml.destination(url, image)
+//!     }
+//!
+//!     fn link(&self, url: &str, link: DomElement) -> DomElement {
+//!         let Some(name) = url.strip_prefix('#') else {
+//!             // Out of the help, in a new tab
+//!             return link.attr("target", "_blank");
+//!         };
+//!         let (page, name) = (self.page.clone(), name.to_string());
+//!         link.on_click(move |event: ClickEvent| {
+//!             // The address of the app stays as it is
+//!             event.prevent_default();
+//!             page.set(name.clone());
+//!         })
+//!     }
+//! }
+//! ```
+//!
 //! Heading attributes (`{#id .class}`) and footnote labels are not checked: they end up
 //! only in `id` and `class` and can't run anything.
 
 use std::borrow::Cow;
+
+use vertigo::DomElement;
 
 /// What happens to an element of raw HTML.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -58,7 +102,8 @@ pub enum ElementAction {
     Remove,
 }
 
-/// Decides what of raw HTML and link destinations gets into the rendered tree.
+/// Decides what of raw HTML and link destinations gets into the rendered tree, and what
+/// the links become.
 pub trait HtmlPolicy {
     /// What happens to an element of raw HTML. The name is lowercase.
     fn element(&self, name: &str) -> ElementAction;
@@ -71,6 +116,20 @@ pub trait HtmlPolicy {
     /// The destination of a markdown link or image (`image`), autolinks included, or `None`,
     /// which leaves the link text without a link and the image replaced by its description.
     fn destination<'u>(&self, url: &'u str, image: bool) -> Option<Cow<'u, str>>;
+
+    /// The element a markdown link becomes, autolinks included. `link` is the `<a>` made for it,
+    /// with its `title` and with `url`, which [`Self::destination`] gave, as its `href`.
+    ///
+    /// By default it stays as it is. It may get attributes, f. ex. `target`, or an `on_click`
+    /// that opens what has no address; or give way to another element, f. ex. a `<button>`. What
+    /// comes back gets the style [`CMarkStyle::a`](crate::CMarkStyle::a) and the text of the link.
+    ///
+    /// A link whose destination was refused doesn't come here, and neither does an `<a>` of raw
+    /// HTML, which has only [`Self::attribute`].
+    fn link(&self, url: &str, link: DomElement) -> DomElement {
+        let _ = url;
+        link
+    }
 }
 
 /// Elements and attributes from `ammonia`'s default whitelist and `<tfoot>`, links and images only

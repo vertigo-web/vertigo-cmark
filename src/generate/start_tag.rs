@@ -142,6 +142,7 @@ where
                         if !title.is_empty() {
                             element.add_attr("title", title.as_ref());
                         }
+                        let element = self.policy.link(&url, element);
                         self.push_element_styled(element, &styling.a);
                     }
                     // the text stays, without the link

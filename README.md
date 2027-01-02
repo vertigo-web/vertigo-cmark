@@ -77,7 +77,7 @@ fn app() -> DomNode {
 - [x] Soft/hard breaks
 - [x] Inline text, f. ex. a title, in a `<span>` without a paragraph (`to_vertigo_inline`),
   or in any other element
-- [x] Links
+- [x] Links, which the app may take over, f. ex. to open what has no address
 - [x] Images
 - [x] Html (with `html` feature), sanitized by default
 - [x] Html read by a small tokenizer (`simple_html` feature instead of `html`), for
